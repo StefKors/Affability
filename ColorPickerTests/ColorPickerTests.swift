@@ -5,8 +5,9 @@
 //  Created by Stef Kors on 14/02/2023.
 //
 
+import SwiftUI
 import XCTest
-@testable import ColorPicker
+@testable import Affability
 
 final class ColorPickerTests: XCTestCase {
 
@@ -30,6 +31,17 @@ final class ColorPickerTests: XCTestCase {
         // This is an example of a performance test case.
         self.measure {
             // Put the code you want to measure the time of here.
+        }
+    }
+
+    /// Every colour of the screenshot states must survive the trip through hex.
+    func testScreenshotPalettesAreValidColors() throws {
+        for state in ScreenshotState.allCases {
+            XCTAssertGreaterThanOrEqual(state.palette.count, 10)
+            XCTAssertEqual(Set(state.palette).count, state.palette.count)
+            for hex in state.palette {
+                XCTAssertEqual("#" + (Color(hex: hex).toHex() ?? ""), hex)
+            }
         }
     }
 

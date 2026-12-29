@@ -39,10 +39,16 @@
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="Images/Screenshot-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="Images/Screenshot-light.png">
-  <img alt="Screenshot of the app" src="Images/Screenshot-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="Screenshots/mac/03-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="Screenshots/mac/01-warm.png">
+  <img alt="Screenshot of the app" src="Screenshots/mac/01-warm.png">
 </picture>
+
+<p align="center">
+  <img alt="The app icon takes the colour you picked" src="Screenshots/elements/app-icons-fan.png" width="480">
+</p>
+
+The images come from a script; see [Scripts/screenshots](Scripts/screenshots/README.md).
 
 -------
 
@@ -52,7 +58,5 @@ Built by ![Stef Kors](https://stefkors.com)
 
 -------
 
-<img alt="Screenshot of Statement" src="Images/Screenshot-1.png">
-<img alt="Screenshot of Statement" src="Images/Screenshot-2.png">
-<img alt="Screenshot of Statement" src="Images/Screenshot-3.png">
-<img alt="Screenshot of Statement" src="Images/Screenshot-4.png">
+<img alt="Affability with a blue colour" src="Screenshots/mac/02-cool.png">
+<img alt="Affability with the inspector closed" src="Screenshots/mac/04-inspector-closed.png">

@@ -91,6 +91,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		8AD0C5B12F02000100A55E75 /* Debug */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Debug; sourceTree = "<group>"; };
 		8AB037B32CF611F500C13146 /* Model */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Model; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
@@ -147,6 +148,7 @@
 			isa = PBXGroup;
 			children = (
 				8AB037BB2CF616C300C13146 /* MyAppDelegate.swift */,
+				8AD0C5B12F02000100A55E75 /* Debug */,
 				8AB037B32CF611F500C13146 /* Model */,
 				8AC562742A5429420014281B /* Info.plist */,
 				8AE1ED322A41B116009CB250 /* EPPPalette.usdz */,
@@ -256,6 +258,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
+				8AD0C5B12F02000100A55E75 /* Debug */,
 				8AB037B32CF611F500C13146 /* Model */,
 			);
 			name = ColorPicker;
@@ -618,13 +621,13 @@
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = RT5BSWJB4U;
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 13.1;
+				MACOSX_DEPLOYMENT_TARGET = 14.6;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.stefkors.ColorPickerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ColorPicker.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ColorPicker";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Affability.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Affability";
 			};
 			name = Debug;
 		};
@@ -638,13 +641,13 @@
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = RT5BSWJB4U;
 				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 13.1;
+				MACOSX_DEPLOYMENT_TARGET = 14.6;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.stefkors.ColorPickerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ColorPicker.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ColorPicker";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Affability.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Affability";
 			};
 			name = Release;
 		};

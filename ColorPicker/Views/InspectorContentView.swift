@@ -14,20 +14,29 @@ struct InspectorContentView: View {
         VStack(alignment: .leading) {
             ForEach(ColorStyle.allCases, id: \.rawValue) { style in
                 if let parts = selectedColor.cgColor?.components {
-                    InlineView(style: style, parts: parts)
-                        .padding(.vertical, 4)
-                        .padding(.horizontal, 7)
-                        .background(.background.opacity(0.7), in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(content: {
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .stroke(lineWidth: 1)
-                                .foregroundStyle(.background)
-                                .opacity(0.8)
-                        })
+                    InspectorCodeView(style: style, parts: parts)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct InspectorCodeView: View {
+    let style: ColorStyle
+    let parts: [CGFloat]
+
+    var body: some View {
+        InlineView(style: style, parts: parts)
+            .padding(.vertical, 4)
+            .padding(.horizontal, 7)
+            .background(.background.opacity(0.7), in: RoundedRectangle(cornerRadius: 6))
+            .overlay(content: {
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .stroke(lineWidth: 1)
+                    .foregroundStyle(.background)
+                    .opacity(0.8)
+            })
     }
 }
 
