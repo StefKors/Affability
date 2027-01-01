@@ -13,7 +13,7 @@ MAC_BUNDLE="com.stefkors.ColorPicker.screenshots"
 ICON="$ROOT/ColorPicker/Assets.xcassets/AppIcon.appiconset/mac1024.png"
 
 # state name, then file name
-STATES="warm:01-warm cool:02-cool dark:03-dark closed:04-inspector-closed"
+STATES="warm:01-warm cool:02-cool dark:03-dark panel:04-panel compact:05-panel-narrow"
 APPEARANCES="any"
 
 BUILD=1
@@ -35,7 +35,7 @@ light or dark, so there is one picture per state.
 
 Options:
   --state NAME     Limit to one state; repeatable. Names:
-                   warm, cool, dark, closed
+                   warm, cool, dark, panel, compact
   --skip-frames    Skip the versions composed on a backdrop.
   --no-build       Reuse the app already in $SCREENSHOT_DERIVED.
   -h, --help       Show this help.

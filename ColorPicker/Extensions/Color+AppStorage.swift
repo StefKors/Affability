@@ -19,6 +19,25 @@ extension HistoricalColor {
     static let preview = HistoricalColor(id: "test", createdAt: Date(timeIntervalSince1970: 200), value: .accentColor)
 }
 
+extension [HistoricalColor] {
+    /// Adds a colour, unless it is the newest one already. With `id`, changes that entry instead when it is
+    /// still the newest, so trying out colours leaves one entry and not one for every step.
+    /// Returns the entry that now holds the colour.
+    @discardableResult
+    mutating func record(_ color: Color, replacing id: String? = nil) -> String {
+        if let newest = last {
+            if newest.id == id {
+                self[count - 1] = HistoricalColor(id: newest.id, createdAt: newest.createdAt, value: color)
+                return newest.id
+            }
+            if newest.value.toHex(alpha: true) == color.toHex(alpha: true) { return newest.id }
+        }
+        let entry = HistoricalColor(id: UUID().uuidString, createdAt: .now, value: color)
+        append(entry)
+        return entry.id
+    }
+}
+
 extension Color: RawRepresentable {
     public init?(rawValue: String) {
         guard let data = Data(base64Encoded: rawValue) else {

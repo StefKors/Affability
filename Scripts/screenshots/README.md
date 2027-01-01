@@ -1,16 +1,17 @@
 # Screenshot set
 
-`make_screenshots.sh` builds a Debug copy of Affability and captures its window in four states, at 2x,
+`make_screenshots.sh` builds a Debug copy of Affability and captures its window in five states, at 2x,
 with the window's own shadow and a transparent background. It then puts each window on a plain backdrop
 of 2880x1800. The picked colour decides whether the app is light or dark, so there is one picture per
 state.
 
 | State | File | Shows |
 | --- | --- | --- |
-| `warm` | `01-warm.png` | Orange, with the inspector open |
-| `cool` | `02-cool.png` | Blue, with the inspector open |
+| `warm` | `01-warm.png` | Orange |
+| `cool` | `02-cool.png` | Blue |
 | `dark` | `03-dark.png` | Dark blue, which makes the app dark |
-| `closed` | `04-inspector-closed.png` | A longer history without the inspector |
+| `panel` | `04-panel.png` | The color panel next to the history |
+| `compact` | `05-panel-narrow.png` | The color panel in a narrow window, where it is at the bottom |
 
 ## Quick start
 
@@ -29,7 +30,7 @@ A run takes about half a minute after the build.
 ## Elements
 
 `make_elements.sh` exports single parts of the app on a transparent background: colour cards, a column
-and a fan of cards from one palette, every code format, the codes on their colour, the menu bar swatch
+and a fan of cards from one palette, every code format, the list of codes on its colour, the menu bar swatch
 and the app icon in several colours.
 
 ```bash

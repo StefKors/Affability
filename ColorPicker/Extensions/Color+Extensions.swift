@@ -8,8 +8,8 @@
 import SwiftUI
 
 extension Color {
-    func copyToPasteboard(style: ColorStyle) {
-        let content = self.pasteboardText(style: style)
+    func copyToPasteboard(style: ColorStyle, alwaysAlpha: Bool = false) {
+        let content = self.pasteboardText(style: style, withAlpha: alwaysAlpha)
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(content, forType: .string)
@@ -18,14 +18,29 @@ extension Color {
 }
 
 extension NSColor {
+    /// Light or dark, whichever text is easier to read on this colour. Goes by how bright the colour looks,
+    /// because pure blue has full brightness and still needs white text.
     var windowTheme: ColorScheme {
-        self.brightnessComponent < 0.5 ? .dark : .light
+        let parts = Color(nsColor: self).sRGBParts
+        let linear = parts.prefix(3).map { part in
+            // See-through colours lie on a light window.
+            let mixed = part * parts[3] + 1 - parts[3]
+            return mixed <= 0.04045 ? mixed / 12.92 : pow((mixed + 0.055) / 1.055, 2.4)
+        }
+        let luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        return luminance < 0.179 ? .dark : .light
     }
 }
 
 extension Color {
     var windowTheme: ColorScheme {
         NSColor(self).windowTheme
+    }
+
+    /// Red, green, blue and opacity, always four and always in sRGB, whatever the colour was made with.
+    var sRGBParts: [CGFloat] {
+        guard let color = NSColor(self).usingColorSpace(.sRGB) else { return [0, 0, 0, 1] }
+        return [color.redComponent, color.greenComponent, color.blueComponent, color.alphaComponent]
     }
 }
 
@@ -56,26 +71,13 @@ extension Color: Codable {
 
   public func encode(to encoder: Encoder) throws {
     var container = encoder.singleValueContainer()
-    try container.encode(toHex)
+    // Solid colours stay six digits, as they were always saved.
+    try container.encode(toHex(alpha: sRGBParts[3] < 1))
   }
 
-  var toHex: String? {
-    return toHex()
-  }
-
-  func toHex(alpha: Bool = false) -> String? {
-    guard let components = cgColor?.components, components.count >= 3 else {
-      return nil
-    }
-
-    let r = Float(components[0])
-    let g = Float(components[1])
-    let b = Float(components[2])
-    var a = Float(1.0)
-
-    if components.count >= 4 {
-      a = Float(components[3])
-    }
+  func toHex(alpha: Bool = false) -> String {
+    let parts = sRGBParts.map(Float.init)
+    let (r, g, b, a) = (parts[0], parts[1], parts[2], parts[3])
 
     if alpha {
       return String(format: "%02lX%02lX%02lX%02lX",
@@ -131,22 +133,7 @@ extension Color: Identifiable {
 
 extension Color {
     func pasteboardText(style: ColorStyle, withAlpha: Bool = false) -> String {
-        if style == .Hex {
-            return "#" + (self.toHex(alpha: withAlpha) ?? "")
-        }
-
-        let useAlpha = style == .NSColor || style == .UIColor || withAlpha
-        var styleString = style.rawValue
-        if style == .SwiftUI {
-            styleString = "Color"
-        }
-        if useAlpha, let parts = NSColor(self).cgColor.components {
-            return "\(styleString)(red: \(num(parts[0])), green: \(num(parts[1])), blue: \(num(parts[2])), alpha: \(num(parts[3])))"
-        } else if let parts = NSColor(self).cgColor.components {
-            return "\(styleString)(red: \(num(parts[0])), green: \(num(parts[1])), blue: \(num(parts[2])))"
-        } else {
-            return self.description
-        }
+        style.code(for: self, alwaysAlpha: withAlpha).text
     }
 
     var components: (red: CGFloat, green: CGFloat, blue: CGFloat, opacity: CGFloat) {

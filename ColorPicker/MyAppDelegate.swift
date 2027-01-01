@@ -9,13 +9,7 @@ import SwiftUI
 import AppKit
 
 @MainActor class MyAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObject {
-    @AppStorage("Color") var selectedColor = Color(.sRGB, red: 0.98, green: 0.9, blue: 0.2) {
-        didSet {
-            setToPasteboard()
-            updateDockIcon()
-            addColorToHistory()
-        }
-    }
+    @AppStorage("Color") private(set) var selectedColor = Color(.sRGB, red: 0.98, green: 0.9, blue: 0.2)
 
     @AppStorage("ColorHistory") var colorHistory: [HistoricalColor] = []
     @AppStorage("showAlpha") var showAlpha: Bool = false
@@ -27,7 +21,11 @@ import AppKit
     @Published var isOn: Bool = true
     @Published var showCode: Bool = false
     @Published var setEffect: Bool = false
-    @Published var theme: ColorScheme?
+
+    /// What the window shows. Ahead of `selectedColor` only while something is being dragged.
+    let editor = ColorEditor()
+    /// The history entry that changes along while you try out colours.
+    private var tunedEntryID: String?
 
     var statusItem: NSStatusItem?
     var statusBarMenu: NSMenu!
@@ -38,24 +36,66 @@ import AppKit
         selectedColor.pasteboardText(style: self.colorStyle, withAlpha: showAlpha)
     }
 
-    var toolbarBG: Color {
-        return selectedColor.darker(by: 5)
-    }
-
     let bouncyAnimation: Animation = .interpolatingSpring(stiffness: 200, damping: 15)
     let stiffBouncyAnimation: Animation = .interpolatingSpring(stiffness: 900, damping: 25)
 
-    /// On multiple calls to this method the dock icon can become wrongly sized
-    func initDockIcon() {
-        let size = NSApp.dockTile.size
-        let dockView = AppIcon()
-            .iconStyle(.macOS)
-            .frame(width: size.width, height: size.height)
-        NSApp.dockTile.contentView = NSHostingView(rootView: dockView)
-        NSApp.dockTile.display()
+    override init() {
+        super.init()
+        showSelectedColor()
     }
 
+    private func showSelectedColor() {
+        editor.value = ColorValue(selectedColor, keeping: editor.value)
+    }
+
+    /// Lets you pick any colour on the screen, and copies it.
+    func pickFromScreen() {
+        Task {
+            guard let color = await NSColorSampler().sample() else { return }
+            select(Color(nsColor: color.usingColorSpace(.sRGB) ?? color))
+            tunedEntryID = nil
+            colorHistory.record(selectedColor)
+            setToPasteboard()
+        }
+    }
+
+    /// Takes an earlier colour back into the picker. It is in the history already.
+    func edit(_ color: Color) {
+        select(color)
+        tunedEntryID = nil
+    }
+
+    private func select(_ color: Color) {
+        withAnimation(bouncyAnimation) {
+            selectedColor = color
+            showSelectedColor()
+        }
+        updateDockIcon()
+    }
+
+    /// Keeps the colour that the picker ended on. This leaves the clipboard alone: copying is one click
+    /// away, and every small change would otherwise replace what you have on it.
+    func finishTuning() {
+        let color = editor.color
+        guard color.toHex(alpha: true) != selectedColor.toHex(alpha: true) else { return }
+        selectedColor = color
+        tunedEntryID = colorHistory.record(color, replacing: tunedEntryID)
+        updateDockIcon()
+    }
+
+    /// Keeps a colour that was typed or pasted. What you try out after it gets an entry of its own.
+    func keepEnteredColor() {
+        tunedEntryID = nil
+        finishTuning()
+        tunedEntryID = nil
+    }
+
+    /// A new view each time, because the Dock draws it once, right now, and would miss a later update.
     func updateDockIcon() {
+        let size = NSApp.dockTile.size
+        let view = NSHostingView(rootView: DockIcon(size: min(size.width, size.height)))
+        view.frame.size = size
+        NSApp.dockTile.contentView = view
         NSApp.dockTile.display()
     }
 
@@ -67,18 +107,11 @@ import AppKit
                 self.setEffect = false
             }
         }
-        let content = selectedColorLabel
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(content, forType: .string)
-        pasteboard.setString(content, forType: .rtf)
+        copyToPasteboard()
     }
 
-    func addColorToHistory() {
-        if selectedColor != colorHistory.last?.value {
-            let val = HistoricalColor(id: UUID().uuidString, createdAt: Date.now, value: selectedColor)
-            colorHistory.append(val)
-        }
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        showSelectedColor()
     }
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
@@ -97,11 +130,7 @@ import AppKit
     }
 
     @objc func copyToPasteboard() {
-        let content = selectedColorLabel
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(content, forType: .string)
-        pasteboard.setString(content, forType: .rtf)
+        selectedColor.copyToPasteboard(style: colorStyle, alwaysAlpha: showAlpha)
     }
 
     @objc func selectColorStyle(_ sender: NSMenuItem) {
@@ -125,15 +154,7 @@ import AppKit
     }
 
     func leftMouseUp() {
-        Task {
-            if let color = await NSColorSampler().sample() {
-                selectedColor = Color(nsColor: color)
-                NSApp.dockTile.display()
-                withAnimation(.easeInOut) {
-                    self.theme = color.windowTheme
-                }
-            }
-        }
+        pickFromScreen()
     }
 
     func refreshRightClickMenu() {

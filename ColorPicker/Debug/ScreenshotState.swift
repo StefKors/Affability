@@ -14,7 +14,8 @@ enum ScreenshotState: String, CaseIterable {
     case warm
     case cool
     case dark
-    case closed
+    case panel
+    case compact
 
     static let current: ScreenshotState? = {
         guard let name = ProcessInfo.processInfo.environment["AFFABILITY_SCREENSHOT_STATE"], !name.isEmpty else { return nil }
@@ -29,10 +30,9 @@ enum ScreenshotState: String, CaseIterable {
     /// The picked colour first, then older ones.
     var palette: [String] {
         switch self {
-        case .warm: Self.warmPalette
+        case .warm, .panel, .compact: Self.warmPalette
         case .cool: Self.coolPalette
         case .dark: Self.darkPalette
-        case .closed: Self.warmPalette.suffix(4) + Self.coolPalette.prefix(4) + Self.warmPalette.prefix(4)
         }
     }
 
@@ -53,7 +53,8 @@ enum ScreenshotState: String, CaseIterable {
                 "ColorHistory": history.rawValue,
                 "ColorStyle": ColorStyle.SwiftUI.rawValue,
                 "showAlpha": false,
-                "inspector": self != .closed
+                // Only the two pictures about the panel show it.
+                "inspector": self == .panel || self == .compact
             ]) { $1 },
             forName: UserDefaults.argumentDomain
         )
@@ -65,7 +66,7 @@ enum ScreenshotState: String, CaseIterable {
         if let elementsFolder {
             await ScreenshotElements.export(to: elementsFolder)
         } else {
-            await ScreenshotWindow.present(size: CGSize(width: 760, height: 720))
+            await ScreenshotWindow.present(size: current == .compact ? CGSize(width: 380, height: 720) : CGSize(width: 760, height: 720))
         }
     }
 }

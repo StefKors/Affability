@@ -20,6 +20,11 @@ struct HistoryColorView: View {
         .background {
             RoundedRectangle(cornerRadius: 12)
                 .fill(color.value)
+                .background {
+                    if color.value.sRGBParts[3] < 1 {
+                        Checkerboard(side: 8).clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                }
                 .overlay(content: {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .stroke(lineWidth: 1)
@@ -31,7 +36,7 @@ struct HistoryColorView: View {
         .offset(y: setEffect ? 3 : 0)
         .animation(stiffBouncyAnimation, value: setEffect)
         .onTapGesture {
-            color.value.copyToPasteboard(style: model.colorStyle)
+            color.value.copyToPasteboard(style: model.colorStyle, alwaysAlpha: model.showAlpha)
             withAnimation(stiffBouncyAnimation) {
                 setEffect = true
 
@@ -40,6 +45,16 @@ struct HistoryColorView: View {
                 }
             }
         }
+        .contextMenu {
+            Button("Edit Color") { model.edit(color.value) }
+            Divider()
+            ForEach(ColorStyle.allCases, id: \.rawValue) { style in
+                Button("Copy as \(style.rawValue)") {
+                    color.value.copyToPasteboard(style: style, alwaysAlpha: model.showAlpha)
+                }
+            }
+        }
+        .help("Click to copy. Right-click to edit.")
     }
 }
 

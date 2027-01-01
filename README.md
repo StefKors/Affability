@@ -59,4 +59,5 @@ Built by ![Stef Kors](https://stefkors.com)
 -------
 
 <img alt="Affability with a blue colour" src="Screenshots/mac/02-cool.png">
-<img alt="Affability with the inspector closed" src="Screenshots/mac/04-inspector-closed.png">
+<img alt="Affability with the color panel open" src="Screenshots/mac/04-panel.png">
+<img alt="Affability in a narrow window, with the color panel at the bottom" src="Screenshots/mac/05-panel-narrow.png">

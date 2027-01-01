@@ -49,6 +49,21 @@ struct AppIcon: View {
             }
     }
 }
+
+/// The app icon at a size that is known up front. `iconStyle(.macOS)` looks the same, but starts at 10 points
+/// and measures its real size afterwards. The Dock does not wait for that and showed a tiny icon.
+struct DockIcon: View {
+    let size: CGFloat
+
+    var body: some View {
+        AppIcon()
+            .environment(\.parentSize, size)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.2, style: .circular))
+            .shadow(radius: size * 0.02, y: size * 0.002)
+            .padding(size * 0.08)
+            .frame(width: size, height: size)
+    }
+}
 // 
 // 
 // struct AppIcon: View {

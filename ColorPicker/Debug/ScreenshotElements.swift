@@ -99,13 +99,16 @@ enum ScreenshotElements {
     }
 
     private static func code(_ style: ColorStyle, _ hex: String) -> some View {
-        InspectorCodeView(style: style, parts: Color(hex: hex).cgColor?.components ?? []).defaultAppStorage(store(hex))
+        ColorCodeView(code: style.code(for: Color(hex: hex)))
+            .padding(.vertical, 8)
+            .padding(.horizontal, 10)
+            .background(.background, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
     }
 
     private static func panel(_ hex: String) -> some View {
-        InspectorContentView(selectedColor: Color(hex: hex))
+        ColorCodeList(color: Color(hex: hex), alwaysAlpha: false)
             .padding(20)
-            .frame(width: 560)
+            .frame(width: 300)
             .background(Color(hex: hex), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .compositingGroup()
             .shadow(color: .black.opacity(0.25), radius: 12, y: 5)
